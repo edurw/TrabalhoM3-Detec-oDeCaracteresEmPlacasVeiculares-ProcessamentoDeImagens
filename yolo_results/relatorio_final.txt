@@ -1,0 +1,34 @@
+
+================================================================================
+RELATÓRIO DE AVALIAÇÃO - YOLOv11
+Detecção de Caracteres em Placas Veiculares
+Universidade do Vale do Itajaí - Processamento de Imagens
+================================================================================
+
+MÉTRICAS DE DESEMPENHO:
+-----------------------
+Precisão (Precision):  0.9991  (99.91%)
+Revocação (Recall):    0.9991  (99.91%)
+F1-Score:              0.9991  (99.91%)
+IoU Médio:             0.9040  (90.40%)
+
+ESTATÍSTICAS:
+-------------
+Verdadeiros Positivos (TP):  82101
+Falsos Positivos (FP):       51
+Falsos Negativos (FN):       2
+
+Total de ground truth:       82103
+Total de detecções corretas: 82101
+
+INTERPRETAÇÃO:
+--------------
+• Precisão: 99.9% das detecções estão corretas
+• Recall: 99.9% dos caracteres foram detectados
+• F1-Score: Balanceamento entre precisão e recall
+• IoU: Qualidade média do posicionamento das bounding boxes
+
+================================================================================
+Data: 06/12/2025 03:52:27
+Hardware: NVIDIA GeForce RTX 3050 Laptop GPU
+================================================================================

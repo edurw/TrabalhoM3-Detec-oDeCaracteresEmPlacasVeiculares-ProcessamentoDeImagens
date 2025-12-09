@@ -1,0 +1,246 @@
+═══════════════════════════════════════════════════════════════════════
+
+                   INÍCIO RÁPIDO - YOLOv11 LOCAL
+                   Treinamento com GPU NVIDIA
+
+═══════════════════════════════════════════════════════════════════════
+
+═══════════════════════════════════════════════════════════════════════
+PASSO 1: INSTALAR DEPENDÊNCIAS (UMA VEZ APENAS)
+═══════════════════════════════════════════════════════════════════════
+
+# Abra o Prompt de Comando (CMD) ou PowerShell
+
+# Navegue até a pasta do projeto
+cd C:\Users\SeuUsuario\Desktop\ProjetoYOLO
+
+# Crie ambiente virtual
+python -m venv venv
+
+# Ative o ambiente
+venv\Scripts\activate
+
+# Instale PyTorch com CUDA 11.8
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+
+# Instale outras dependências
+pip install ultralytics opencv-python pillow scikit-learn matplotlib seaborn pandas pyyaml
+
+═══════════════════════════════════════════════════════════════════════
+PASSO 2: VERIFICAR INSTALAÇÃO
+═══════════════════════════════════════════════════════════════════════
+
+# Execute o script de teste
+python test_setup.py
+
+# Deve mostrar:
+# ✅ Python OK
+# ✅ PyTorch/CUDA OK
+# ✅ GPU detectada: [Seu modelo de GPU]
+# ✅ Ultralytics OK
+# ✅ Todas dependências OK
+
+═══════════════════════════════════════════════════════════════════════
+PASSO 3: CONFIGURAR CAMINHOS
+═══════════════════════════════════════════════════════════════════════
+
+# Abra train_yolo_local.py em um editor de texto
+# Ajuste as linhas 28-32:
+
+DATASET_SOURCE = r'C:\Users\SeuUsuario\Desktop\ProjetoYOLO\placas_dataset'
+WORK_DIR = r'C:\Users\SeuUsuario\Desktop\ProjetoYOLO\yolo_workspace'
+OUTPUT_DIR = r'C:\Users\SeuUsuario\Desktop\ProjetoYOLO\yolo_results'
+
+# Configurações recomendadas:
+TRAIN_EPOCHS = 100
+BATCH_SIZE = 24      # Ajuste conforme sua GPU (8, 16, 24, 32)
+IMAGE_SIZE = 640
+MODEL_SIZE = 'n'     # nano = mais rápido
+
+═══════════════════════════════════════════════════════════════════════
+PASSO 4: ORGANIZAR DATASET
+═══════════════════════════════════════════════════════════════════════
+
+# Estrutura necessária:
+ProjetoYOLO\
+└── placas_dataset\
+    ├── 21472.png
+    ├── 21472.txt
+    ├── 21525.png
+    ├── 21525.txt
+    └── ... (todas as imagens PNG e labels TXT)
+
+═══════════════════════════════════════════════════════════════════════
+PASSO 5: INICIAR TREINAMENTO
+═══════════════════════════════════════════════════════════════════════
+
+# Ative o ambiente (se não estiver ativo)
+venv\Scripts\activate
+
+# Execute o treinamento
+python train_yolo_local.py
+
+# O script vai:
+# 1. Verificar GPU e configurações
+# 2. Preparar dataset (train/val/test)
+# 3. Treinar por 100 épocas (várias horas)
+# 4. Avaliar no conjunto de teste
+# 5. Gerar relatório e visualizações
+
+═══════════════════════════════════════════════════════════════════════
+MONITORAMENTO DURANTE TREINAMENTO
+═══════════════════════════════════════════════════════════════════════
+
+# Em outro terminal, monitore a GPU:
+nvidia-smi -l 1
+
+# Deve mostrar:
+# - GPU Util: ~80-100% (GPU sendo usada)
+# - Memory Usage: 3000-3500 MB (de 4096 MB)
+# - Temperature: 60-80°C (normal)
+
+═══════════════════════════════════════════════════════════════════════
+SE O TREINAMENTO FOR INTERROMPIDO
+═══════════════════════════════════════════════════════════════════════
+
+# Não se preocupe! Basta executar novamente:
+python train_yolo_local.py
+
+# O script vai detectar o checkpoint e continuar automaticamente
+
+═══════════════════════════════════════════════════════════════════════
+APÓS O TREINAMENTO
+═══════════════════════════════════════════════════════════════════════
+
+# Os resultados estarão em yolo_results/:
+#   - best_model.pt (modelo treinado)
+#   - relatorio_final.txt (métricas completas)
+#   - matriz_confusao.png (visualização de erros)
+#   - curvas_treinamento.png (gráficos de loss/mAP)
+
+═══════════════════════════════════════════════════════════════════════
+TESTAR O MODELO TREINADO
+═══════════════════════════════════════════════════════════════════════
+
+# Execute no Python:
+from ultralytics import YOLO
+
+# Carregar modelo
+model = YOLO('yolo_results/best_model.pt')
+
+# Fazer predição em uma imagem
+results = model.predict('imagem_teste.png')
+results[0].show()
+
+# Ou fazer predições em várias imagens:
+results = model.predict('pasta_com_imagens/', save=True)
+
+═══════════════════════════════════════════════════════════════════════
+COMANDOS ÚTEIS
+═══════════════════════════════════════════════════════════════════════
+
+# Verificar versão do Python
+python --version
+
+# Verificar CUDA
+nvidia-smi
+
+# Verificar PyTorch e CUDA
+python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
+
+# Listar pacotes instalados
+pip list
+
+# Atualizar Ultralytics
+pip install --upgrade ultralytics
+
+# Limpar cache da GPU (se necessário)
+python -c "import torch; torch.cuda.empty_cache()"
+
+═══════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING RÁPIDO
+═══════════════════════════════════════════════════════════════════════
+
+PROBLEMA: "CUDA not available"
+SOLUÇÃO: Reinstalar PyTorch com CUDA:
+         pip uninstall torch torchvision torchaudio
+         pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+
+PROBLEMA: "Out of memory"
+SOLUÇÃO: Reduzir BATCH_SIZE no script para 16 ou 8
+
+PROBLEMA: "Dataset not found"
+SOLUÇÃO: Verificar caminho em DATASET_SOURCE
+         Use r'caminho' (r antes das aspas)
+         Use caminhos completos: C:\Users\...
+
+PROBLEMA: Treinamento muito lento
+SOLUÇÃO: Verificar se GPU está sendo usada:
+         nvidia-smi (deve mostrar ~80-100% GPU Util)
+
+═══════════════════════════════════════════════════════════════════════
+TEMPO DE TREINAMENTO
+═══════════════════════════════════════════════════════════════════════
+
+O tempo varia conforme:
+  - Modelo da GPU
+  - Quantidade de VRAM
+  - Tamanho do dataset
+  - Batch size configurado
+
+O script mostrará o tempo da primeira época e você poderá
+estimar o tempo total multiplicando por 100.
+
+Exemplo:
+  - 1ª época: 5 minutos
+  - 100 épocas: ~8 horas (5 min × 100)
+
+═══════════════════════════════════════════════════════════════════════
+DICAS IMPORTANTES
+═══════════════════════════════════════════════════════════════════════
+
+✓ Configure laptop/desktop para NÃO desligar/suspender
+✓ Use refrigeração adequada (cooler/ventilação)
+✓ Mantenha computador plugado na tomada
+✓ Feche outros programas que usam GPU (jogos, editores, etc.)
+✓ Faça backup do modelo periodicamente
+✓ Monitore temperatura da GPU (não deve passar de 85-90°C)
+
+═══════════════════════════════════════════════════════════════════════
+ESTRUTURA FINAL DOS ARQUIVOS
+═══════════════════════════════════════════════════════════════════════
+
+ProjetoYOLO\
+├── venv\                              # Ambiente virtual
+├── train_yolo_local.py               # Script principal
+├── test_setup.py                      # Testa instalação
+├── INSTRUÇÕES_LOCAL.md               # Guia completo
+├── INICIO_RAPIDO.txt                 # Este arquivo
+│
+├── placas_dataset\                    # Seu dataset (entrada)
+│   ├── 21472.png
+│   ├── 21472.txt
+│   └── ...
+│
+├── yolo_workspace\                    # Arquivos de trabalho
+│   ├── dataset_yolo\                 # Dataset formatado
+│   └── runs\detect\plate_chars_yolo11\
+│       ├── weights\
+│       │   ├── best.pt              # Melhor modelo
+│       │   └── last.pt              # Último checkpoint
+│       └── results.csv              # Histórico do treino
+│
+└── yolo_results\                     # Resultados finais (saída)
+    ├── best_model.pt                # Modelo treinado
+    ├── relatorio_final.txt          # Métricas
+    ├── matriz_confusao.png          # Visualizações
+    └── curvas_treinamento.png
+
+═══════════════════════════════════════════════════════════════════════
+
+PRONTO PARA COMEÇAR!
+
+Execute: python test_setup.py (para verificar tudo)
+Depois:  python train_yolo_local.py (para treinar)
+
+═══════════════════════════════════════════════════════════════════════
